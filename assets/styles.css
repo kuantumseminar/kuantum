@@ -121,6 +121,9 @@ h1, h2, h3 { line-height: 1.15; }
 .talk h3 { font-size: 17px; font-weight: 600; letter-spacing: -.25px; line-height: 1.45; max-width: 640px; }
 .speaker { font-size: 13px; color: var(--quantum-void-pale); margin-top: 7px; }
 .talk-abstract { grid-column: 2; font-size: 15px; line-height: 1.6; }
+.talk-abstract summary { width: fit-content; cursor: pointer; color: var(--quantum-void-pale); font-size: 14px; }
+.talk-abstract[open] summary { margin-bottom: 8px; }
+.is-next .talk-abstract summary { display: none; }
 @media (min-width: 581px) {
   .talk-logistics:has(+ .talk-abstract) { grid-row: span 2; }
 }

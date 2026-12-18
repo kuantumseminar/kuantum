@@ -43,6 +43,9 @@
         title: (element.dataset.title || '').trim(),
         speaker: (element.dataset.speaker || '').trim(),
         location: (element.dataset.location || '').trim(),
+        // For a date-only announcement, start and end bound the local calendar day.
+        timeTba: element.hasAttribute('data-time-tba'),
+        abstract: element.querySelector('details.talk-abstract'),
         start,
         end,
         dated: Number.isFinite(start) && Number.isFinite(end) && end > start,
@@ -140,26 +143,33 @@
       timeZoneName: 'short',
     });
 
+    let previousNextTalk = null;
     function refreshProgramme() {
       const now = Date.now();
       const nextTalk = datedTalks.find((talk) => talk.end > now);
 
       datedTalks.forEach((talk) => {
         const past = talk.end <= now;
-        const inProgress = talk.start <= now && !past;
+        const inProgress = !talk.timeTba && talk.start <= now && !past;
+        // Preserve the reader's choices between changes of the featured talk.
+        if (talk.abstract && nextTalk !== previousNextTalk) {
+          talk.abstract.open = talk === nextTalk;
+        }
         talk.element.classList.toggle('is-past', past);
         talk.element.classList.toggle('is-next', talk === nextTalk);
         const status = talk.element.querySelector('[data-talk-status]');
         if (status) status.textContent = past ? 'Past talk' : inProgress ? 'In progress' : 'Upcoming';
       });
+      previousNextTalk = nextTalk;
 
       if (datedTalks.length > 0 && nextLabel && nextTitle && nextDescription) {
         if (nextTalk) {
-          nextLabel.textContent = nextTalk.start <= now ? 'Happening now' : 'Next seminar';
-          nextTitle.textContent = nextTalk.title;
+          nextLabel.textContent = !nextTalk.timeTba && nextTalk.start <= now ? 'Happening now' : 'Next seminar';
+          nextTitle.textContent = nextTalk.timeTba ? nextTalk.speaker : nextTalk.title;
           nextDescription.textContent = [
-            nextTalk.speaker,
-            dateFormatter.format(new Date(nextTalk.start)),
+            nextTalk.timeTba ? nextTalk.title : nextTalk.speaker,
+            nextTalk.timeTba ? nextTalk.element.querySelector('time').getAttribute('aria-label') : dateFormatter.format(nextTalk.start),
+            nextTalk.timeTba && 'Time TBA',
             nextTalk.location,
           ].filter(Boolean).join(' · ');
           if (nextLink && nextTalk.id) {
@@ -209,13 +219,15 @@
 
       datedTalks.forEach((talk) => {
         const identity = encodeURIComponent(talk.id || [talk.title, talk.speaker].join('-'));
+        const dates = talk.timeTba
+          ? [`DTSTART;VALUE=DATE:${talk.element.dataset.start.slice(0, 10).replace(/-/g, '')}`, 'TRANSP:TRANSPARENT']
+          : [`DTSTART:${utcDate(talk.start)}`, `DTEND:${utcDate(talk.end)}`];
         lines.push(
           'BEGIN:VEVENT',
           `UID:${identity}-${utcDate(talk.start)}@kuantum-seminar.local`,
           `DTSTAMP:${stamp}`,
-          `DTSTART:${utcDate(talk.start)}`,
-          `DTEND:${utcDate(talk.end)}`,
-          `SUMMARY:${escapeText(talk.title)}`,
+          ...dates,
+          `SUMMARY:${escapeText(talk.timeTba ? `${talk.speaker} · ${talk.title} · Time TBA` : talk.title)}`,
           `DESCRIPTION:${escapeText(talk.speaker ? `Speaker: ${talk.speaker}` : 'KUANTUM Seminar')}`,
           `LOCATION:${escapeText(talk.location)}`,
           'END:VEVENT',
