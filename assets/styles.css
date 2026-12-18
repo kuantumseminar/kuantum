@@ -111,7 +111,7 @@ h1, h2, h3 { line-height: 1.15; }
 .filter-group button[aria-pressed="true"] { color: var(--quantum-void); background: var(--photonic-amber-pale); border-color: var(--photonic-amber-light); }
 .filter-group button:hover { background: var(--surface-lattice); }
 .schedule-labels { display: grid; grid-template-columns: 136px 1fr 165px; gap: 26px; padding: 14px 20px; border-top: 1px solid var(--quantum-void); border-bottom: 1px solid var(--line); color: var(--quantum-void-pale); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
-.talk { display: grid; grid-template-columns: 136px 1fr 165px; gap: 26px; padding: 26px 20px; border-bottom: 1px solid var(--line); scroll-margin-top: 105px; transition: background .18s; }
+.talk { display: grid; grid-template-columns: 136px 1fr 165px; gap: 12px 26px; padding: 26px 20px; border-bottom: 1px solid var(--line); scroll-margin-top: 105px; transition: background .18s; }
 .talk:hover { background: #f4f4f980; }
 .talk:target, .talk.is-next { background: var(--photonic-amber-pale); }
 .talk-date { display: flex; align-items: flex-start; gap: 13px; }
@@ -120,6 +120,10 @@ h1, h2, h3 { line-height: 1.15; }
 .date-weekday { display: block; font-size: 10px; font-weight: 400; color: var(--quantum-void-pale); margin-top: 4px; letter-spacing: .5px; }
 .talk h3 { font-size: 17px; font-weight: 600; letter-spacing: -.25px; line-height: 1.45; max-width: 640px; }
 .speaker { font-size: 13px; color: var(--quantum-void-pale); margin-top: 7px; }
+.talk-abstract { grid-column: 2; font-size: 15px; line-height: 1.6; }
+@media (min-width: 581px) {
+  .talk-logistics:has(+ .talk-abstract) { grid-row: span 2; }
+}
 .talk-logistics { font-size: 12px; line-height: 1.7; }
 .talk-logistics .talk-time { font-weight: 600; }
 .talk-logistics .location { display: block; color: var(--quantum-void-pale); margin-top: 4px; }
@@ -282,6 +286,7 @@ h1, h2, h3 { line-height: 1.15; }
   .date-weekday { margin-top: 3px; font-size: 9px; }
   .talk h3 { font-size: 15px; line-height: 1.45; }
   .speaker { font-size: 12px; margin-top: 7px; }
+  .talk-abstract { grid-column: 1 / -1; }
   .talk-logistics { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; }
   .talk-logistics .location { margin: 0; }
   .talk-status { margin: 0; font-size: 8px; }
